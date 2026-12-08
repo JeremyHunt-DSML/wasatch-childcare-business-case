@@ -1,0 +1,362 @@
+<title>Childcare Cost Explorer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&display=swap">
+<style>
+/* Layout: navy masthead -> one filter row -> KPI strip -> 2x2 analysis panels -> full-width data-quality strip.
+   Same tokens as the WWW deck and one-pager: navy carries the story, orange marks the selected county, gray is context. */
+:root {
+  --bg: #F5F7FA; --surface: #FFFFFF; --ink: #1E2430; --muted: #5B6475; --faint: #8A94A6; --line: #DDE2E8;
+  --navy: #1F3A5F; --orange: #E07A3F; --context: #8A94A6; --soft-navy: #9FB2CC; --pale: #FBE9DE;
+  --band: #1F3A5F; --band-ink: #FFFFFF; --band-sub: #C9D6E6; --chip-ink: #8A3F12;
+  --ramp-0: #FBE9DE; --ramp-1: #F4C3A2; --ramp-2: #EC9A68; --ramp-3: #E07A3F; --ramp-4: #B5562A; --ramp-5: #7A3517;
+  --font: "Lato", "Carlito", "Calibri", "Segoe UI", system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #0F141C; --surface: #171E29; --ink: #E7EBF1; --muted: #A9B3C2; --faint: #7D889A; --line: #2A3444;
+  --navy: #7FA8DA; --orange: #F0965E; --context: #6E7A8D; --soft-navy: #3F5779; --pale: #3A281D;
+  --band: #13243D; --band-ink: #F3F6FA; --band-sub: #A9BCD6; --chip-ink: #F6C3A1;
+  --ramp-0: #2E241F; --ramp-1: #5C3720; --ramp-2: #93502A; --ramp-3: #D06F38; --ramp-4: #F0965E; --ramp-5: #FAC9A6;
+  color-scheme: dark; } }
+:root[data-theme="dark"] {
+  --bg: #0F141C; --surface: #171E29; --ink: #E7EBF1; --muted: #A9B3C2; --faint: #7D889A; --line: #2A3444;
+  --navy: #7FA8DA; --orange: #F0965E; --context: #6E7A8D; --soft-navy: #3F5779; --pale: #3A281D;
+  --band: #13243D; --band-ink: #F3F6FA; --band-sub: #A9BCD6; --chip-ink: #F6C3A1;
+  --ramp-0: #2E241F; --ramp-1: #5C3720; --ramp-2: #93502A; --ramp-3: #D06F38; --ramp-4: #F0965E; --ramp-5: #FAC9A6;
+  color-scheme: dark; }
+
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--ink); font-family: var(--font); font-size: 15px; line-height: 1.45; }
+.wrap { max-width: 1280px; margin: 0 auto; padding-inline: 24px; }
+.band { background: var(--band); color: var(--band-ink); padding-block: 26px 28px; }
+.brand { display: flex; align-items: center; gap: 10px; font-size: 12px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--band-sub); }
+.brand i { width: 11px; height: 11px; background: var(--orange); display: inline-block; }
+h1 { font-size: clamp(28px, 4vw, 40px); font-weight: 900; margin: 10px 0 6px; letter-spacing: -.01em; text-wrap: balance; }
+.lede { margin: 0; color: var(--band-sub); max-width: 70ch; font-size: 16px; }
+
+.filters { display: flex; flex-wrap: wrap; gap: 14px 18px; align-items: flex-end; padding-block: 22px 6px; }
+.field { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
+.field label { font-size: 11px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+select { font: inherit; font-size: 15px; color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 6px;
+  padding: 8px 34px 8px 12px; min-width: 150px; max-width: 100%; appearance: none; cursor: pointer;
+  background-image: linear-gradient(45deg, transparent 50%, var(--muted) 50%), linear-gradient(135deg, var(--muted) 50%, transparent 50%);
+  background-position: calc(100% - 17px) 55%, calc(100% - 12px) 55%; background-size: 5px 5px; background-repeat: no-repeat; }
+select:focus-visible { outline: 2px solid var(--orange); outline-offset: 2px; }
+#county { min-width: 220px; }
+.hint { font-size: 13px; color: var(--faint); margin-left: auto; align-self: center; }
+
+.banner { margin-top: 12px; padding: 11px 14px; border-radius: 6px; background: var(--pale); color: var(--chip-ink); font-size: 14px; display: flex; gap: 10px; }
+.banner b { white-space: nowrap; }
+
+.kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; padding-block: 16px 6px; }
+.kpi { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 16px 18px; min-width: 0; }
+.kpi .k { font-size: 11px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+.kpi .v { font-size: 34px; font-weight: 900; line-height: 1.1; margin-top: 6px; font-variant-numeric: tabular-nums; color: var(--navy); }
+.kpi .v.hot { color: var(--orange); }
+.kpi .s { font-size: 13px; color: var(--muted); margin-top: 4px; }
+.chip { display: inline-block; font-size: 12px; font-weight: 700; padding: 2px 8px; border-radius: 99px; background: var(--pale); color: var(--chip-ink); margin-left: 6px; vertical-align: 3px; }
+
+.grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; padding-block: 14px; }
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 18px 18px 8px; min-width: 0; }
+.panel.wide { grid-column: 1 / -1; }
+.panel h2 { font-size: 17px; font-weight: 900; margin: 0; color: var(--ink); }
+.insight { margin: 6px 0 4px; font-size: 14px; color: var(--muted); max-width: 70ch; }
+.insight b { color: var(--ink); }
+.plot { width: 100%; height: 340px; }
+.plot.short { height: 170px; }
+.map { position: relative; width: 100%; height: 340px; }
+.map svg { width: 100%; height: 100%; display: block; }
+.map path { cursor: pointer; stroke: var(--surface); stroke-width: .8; vector-effect: non-scaling-stroke; }
+.map path.none { fill: var(--line); }
+.map path.sel { stroke: var(--ink); stroke-width: 2.6; }
+.map path:hover { stroke: var(--ink); stroke-width: 1.6; }
+.tip { position: absolute; pointer-events: none; background: var(--ink); color: var(--surface); font-size: 13px; line-height: 1.4; padding: 8px 10px; border-radius: 6px; white-space: nowrap; z-index: 2; }
+.legend { display: flex; flex-wrap: wrap; gap: 4px 14px; align-items: center; font-size: 12px; color: var(--muted); margin: 6px 0 8px; }
+.legend span { display: inline-flex; align-items: center; gap: 5px; }
+.legend i { width: 14px; height: 10px; border-radius: 2px; display: inline-block; }
+.note { font-size: 12px; color: var(--faint); margin: 0 0 8px; }
+footer { color: var(--faint); font-size: 12.5px; padding-block: 8px 34px; max-width: 110ch; }
+footer b { color: var(--muted); }
+
+@media (max-width: 960px) { .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } .grid { grid-template-columns: minmax(0, 1fr); } .hint { margin-left: 0; } }
+@media (max-width: 460px) { .wrap { padding-inline: 16px; } .kpis { grid-template-columns: minmax(0, 1fr); } select, #county { min-width: 0; width: 100%; } .field { flex: 1 1 100%; } }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+
+<header class="band">
+  <div class="wrap">
+    <div class="brand"><i></i>Wasatch Wonder Works &nbsp;|&nbsp; People Analytics</div>
+    <h1>Childcare Cost Explorer</h1>
+    <p class="lede">Pick a state, county, and year to see what infant care costs local families, how many parents are sitting out of the workforce, and how much of the price data was adjusted or estimated along the way.</p>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="filters" aria-label="Filters">
+    <div class="field"><label for="state">State</label><select id="state"></select></div>
+    <div class="field"><label for="county">County</label><select id="county"></select></div>
+    <div class="field"><label for="year">Year</label><select id="year"></select></div>
+    <span class="hint">Tip: click a county on the map or a bar in the ranking to select it.</span>
+  </section>
+  <div id="banner" class="banner" role="status" hidden></div>
+
+  <section class="kpis" aria-label="Selected county at a glance">
+    <div class="kpi"><div class="k">Cost burden</div><div class="v hot" id="k-burden">-</div><div class="s" id="k-burden-s"></div></div>
+    <div class="kpi"><div class="k">Annual infant care</div><div class="v" id="k-price">-</div><div class="s" id="k-price-s"></div></div>
+    <div class="kpi"><div class="k">Participation gap</div><div class="v" id="k-gap">-</div><div class="s" id="k-gap-s"></div></div>
+    <div class="kpi"><div class="k">Two parents, one paycheck</div><div class="v" id="k-fonly">-</div><div class="s" id="k-fonly-s"></div></div>
+  </section>
+
+  <section class="grid">
+    <article class="panel"><h2>Cost burden by county</h2><p class="insight" id="i-map"></p><div class="map" id="p-map" role="img" aria-label="County cost burden map"></div><div class="legend" id="l-map"></div></article>
+    <article class="panel"><h2>Counties ranked by cost burden</h2><p class="insight" id="i-rank"></p><div class="plot" id="p-rank"></div><p class="note" id="n-rank"></p></article>
+    <article class="panel"><h2>Does cost predict who works?</h2><p class="insight" id="i-scat"></p><div class="plot" id="p-scat"></div><p class="note">Counties under 10,000 people are left out; their workforce estimates swing too much to trust.</p></article>
+    <article class="panel"><h2>Center vs. home-based infant care</h2><p class="insight" id="i-dumb"></p><div class="plot" id="p-dumb"></div></article>
+    <article class="panel wide"><h2>How local is this data?</h2><p class="insight" id="i-qual"></p><div class="plot short" id="p-qual"></div></article>
+  </section>
+
+  <footer>
+    <b>Source:</b> U.S. Department of Labor, Women's Bureau, National Database of Childcare Prices (2008-2018).
+    <b>Cost burden</b> = a year of center-based infant care divided by the county's median household income; the federal affordability benchmark is 7%.
+    <b>Participation gap</b> = labor force participation of moms whose kids are all 6-17 minus moms with a child under 6 (ACS estimates).
+    <b>Two parents, one paycheck</b> = households with a child under 6 where only the father is in the labor force.
+    Correlation does not mean causation. Wasatch Wonder Works is a hypothetical company.
+  </footer>
+</main>
+
+<script>/*__PLOTLY__*/</script>
+<script>
+const D = /*__DATA__*/null;
+const GEO = /*__GEO__*/null;
+const N = D.fips.length;
+const $ = id => document.getElementById(id);
+const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const fmt$ = v => v == null ? "-" : "$" + Math.round(v).toLocaleString("en-US");
+const fmtN = v => v == null ? "-" : Math.round(v).toLocaleString("en-US");
+const pct = (v, d = 1) => v == null ? "-" : v.toFixed(d) + "%";
+const short = s => s.replace(/ (County|Parish|Borough|Census Area|Municipality|city and borough)$/i, "").replace(/ city$/, " (city)");
+const median = a => { const b = a.filter(v => v != null).sort((x, y) => x - y); if (!b.length) return null;
+  const m = b.length >> 1; return b.length % 2 ? b[m] : (b[m - 1] + b[m]) / 2; };
+const QCOL = () => [css("--navy"), css("--context"), css("--soft-navy"), css("--line"), css("--surface")];
+
+// ---------- filter state
+const S = { st: "UT", fips: "49035", yr: "2018" };
+try { const saved = JSON.parse(localStorage.getItem("www-explorer") || "null"); if (saved && (saved.fips === "ALL" || D.fips.includes(saved.fips))) Object.assign(S, saved); } catch (e) {}
+const states = [...new Set(D.st.map((s, i) => s + "|" + D.state[i]))].sort((a, b) => a.split("|")[1].localeCompare(b.split("|")[1]));
+$("state").innerHTML = states.map(s => { const [ab, nm] = s.split("|"); return `<option value="${ab}">${nm}</option>`; }).join("");
+$("year").innerHTML = D.years.slice().reverse().map(y => `<option value="${y}">${y}</option>`).join("");
+const inState = st => { const out = []; for (let i = 0; i < N; i++) if (D.st[i] === st) out.push(i); return out; };
+function fillCounties() {
+  const ids = inState(S.st).sort((a, b) => D.county[a].localeCompare(D.county[b]));
+  $("county").innerHTML = `<option value="ALL">All counties</option>` + ids.map(i => `<option value="${D.fips[i]}">${D.county[i]}</option>`).join("");
+  if (S.fips !== "ALL" && !ids.some(i => D.fips[i] === S.fips)) { // default to the most populous county
+    const y = D.y[S.yr]; S.fips = D.fips[ids.slice().sort((a, b) => (y.p[b] || 0) - (y.p[a] || 0))[0]];
+  }
+  $("county").value = S.fips;
+}
+$("state").addEventListener("change", e => { S.st = e.target.value; fillCounties(); render(); });
+$("county").addEventListener("change", e => { S.fips = e.target.value; render(); });
+$("year").addEventListener("change", e => { S.yr = e.target.value; render(); });
+function pick(f) { if (!f || (f !== "ALL" && !D.fips.includes(f))) return; S.fips = f; $("county").value = f; render(); }
+
+const geoByState = {};
+GEO.features.forEach(f => { const st = D.st[D.fips.indexOf(f.id)]; (geoByState[st] = geoByState[st] || []).push(f); });
+
+// ---------- shared plot styling
+const CFG = { displayModeBar: false, responsive: true };
+function base(extra = {}) {
+  return Object.assign({
+    paper_bgcolor: "rgba(0,0,0,0)", plot_bgcolor: "rgba(0,0,0,0)",
+    font: { family: css("--font"), size: 12, color: css("--muted") },
+    margin: { l: 10, r: 14, t: 8, b: 36 }, showlegend: false,
+    hoverlabel: { bgcolor: css("--ink"), bordercolor: css("--ink"), font: { family: css("--font"), color: css("--surface"), size: 13 } },
+  }, extra);
+}
+const axis = (extra = {}) => Object.assign({ gridcolor: css("--line"), zeroline: false, linecolor: css("--line"), tickfont: { color: css("--muted") }, fixedrange: true, automargin: true }, extra);
+
+
+// ---------- county map
+const BINS = [10, 13, 16, 19, 22];            // cost-burden breakpoints (% of income)
+const BIN_LABELS = ["Under 10%", "10-13%", "13-16%", "16-19%", "19-22%", "22%+"];
+const binOf = v => { let k = 0; while (k < BINS.length && v >= BINS[k]) k++; return k; };
+function drawMap(feats, y, sel) {
+  const box = $("p-map"); box.innerHTML = "";
+  if (!feats.length) return;
+  const ramp = ["--ramp-0", "--ramp-1", "--ramp-2", "--ramp-3", "--ramp-4", "--ramp-5"].map(css);
+  let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
+  const each = (f, fn) => { const g = f.geometry, polys = g.type === "Polygon" ? [g.coordinates] : g.coordinates; polys.forEach(poly => poly.forEach(ring => fn(ring))); };
+  feats.forEach(f => each(f, ring => ring.forEach(([lo, la]) => {
+    let L = lo > 0 ? lo - 360 : lo; x0 = Math.min(x0, L); x1 = Math.max(x1, L); y0 = Math.min(y0, la); y1 = Math.max(y1, la); })));
+  const k = Math.cos(((y0 + y1) / 2) * Math.PI / 180);
+  const W = box.clientWidth || 600, H = box.clientHeight || 340, pad = 8;
+  const s = Math.min((W - 2 * pad) / ((x1 - x0) * k), (H - 2 * pad) / (y1 - y0));
+  const ox = (W - (x1 - x0) * k * s) / 2, oy = (H - (y1 - y0) * s) / 2;
+  const P = ([lo, la]) => { const L = lo > 0 ? lo - 360 : lo; return ((L - x0) * k * s + ox).toFixed(1) + "," + ((y1 - la) * s + oy).toFixed(1); };
+  const NS = "http://www.w3.org/2000/svg", svg = document.createElementNS(NS, "svg");
+  svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+  const tip = document.createElement("div"); tip.className = "tip"; tip.hidden = true;
+  let selPath = null;
+  feats.forEach(f => {
+    const i = D.fips.indexOf(f.id); if (i < 0) return;
+    let d = ""; each(f, ring => { d += "M" + ring.map(P).join("L") + "Z"; });
+    const path = document.createElementNS(NS, "path"); path.setAttribute("d", d);
+    const v = y.b[i];
+    if (v == null) path.setAttribute("class", "none"); else path.style.fill = ramp[binOf(v)];
+    path.addEventListener("mousemove", ev => {
+      const r = box.getBoundingClientRect();
+      tip.innerHTML = `<b>${D.county[i]}</b><br>Cost burden ${pct(v)}<br>Infant care ${fmt$(y.c[i])} / yr<br>Median income ${fmt$(y.i[i])}<br>Price source: ${D.Q[y.q[i]]}`;
+      tip.hidden = false;
+      let tx = ev.clientX - r.left + 14, ty = ev.clientY - r.top + 14;
+      if (tx + tip.offsetWidth > r.width) tx = ev.clientX - r.left - tip.offsetWidth - 14;
+      if (ty + tip.offsetHeight > r.height) ty = ev.clientY - r.top - tip.offsetHeight - 14;
+      tip.style.left = tx + "px"; tip.style.top = ty + "px";
+    });
+    path.addEventListener("mouseleave", () => { tip.hidden = true; });
+    path.addEventListener("click", () => pick(f.id));
+    if (i === sel) { path.classList.add("sel"); selPath = path; }
+    svg.appendChild(path);
+  });
+  if (selPath) svg.appendChild(selPath);           // draw the selected outline on top
+  box.appendChild(svg); box.appendChild(tip);
+  $("l-map").innerHTML = BIN_LABELS.map((t, j) => `<span><i style="background:${ramp[j]}"></i>${t}</span>`).join("") +
+    `<span><i style="background:${css("--line")}"></i>No price</span>`;
+}
+
+// ---------- render
+function render() {
+  try { localStorage.setItem("www-explorer", JSON.stringify(S)); } catch (e) {}
+  $("state").value = S.st;
+  const ALL = S.fips === "ALL";
+  const y = D.y[S.yr], ids = inState(S.st), sel = ALL ? -1 : D.fips.indexOf(S.fips);
+  const stName = D.state[ids[0]], cName = ALL ? stName : D.county[sel], cShort = ALL ? stName : short(cName);
+  const priced = ids.filter(i => y.b[i] != null);
+
+  // banner
+  const distinct = new Set(priced.map(i => y.c[i])).size;
+  const bn = $("banner");
+  if (!priced.length) { bn.innerHTML = `<b>No prices for ${S.yr}.</b> <span>${stName} didn't report childcare prices that year. Try a later year; most states have prices for 2014 onward.</span>`; bn.hidden = false; }
+  else if (distinct <= 3 && priced.length > 3) { bn.innerHTML = `<b>Heads up:</b> <span>${stName} reports only ${distinct} distinct infant-care price${distinct > 1 ? "s" : ""} for ${S.yr}, so county-to-county differences here mostly reflect income, not local prices.</span>`; bn.hidden = false; }
+  else bn.hidden = true;
+
+  // KPIs
+  const stMed = median(priced.map(i => y.b[i]));
+  const b = ALL ? stMed : y.b[sel];
+  if (ALL) {
+    const g = ids.filter(i => y.l6[i] != null && y.l17[i] != null && (y.p[i] || 0) >= 10000);
+    const gMed = median(g.map(i => y.l17[i] - y.l6[i]));
+    const stF = ids.reduce((s, i) => s + (y.fo[i] || 0), 0);
+    $("k-burden").textContent = pct(b);
+    $("k-burden-s").innerHTML = b == null ? `No ${S.yr} prices reported in ${stName}` : `${(b / 7).toFixed(1)}x the 7% benchmark <span class="chip">${b > 7 ? "Over" : "Under"}</span><br>Median county in ${stName}`;
+    $("k-price").textContent = fmt$(median(priced.map(i => y.c[i])));
+    $("k-price-s").textContent = priced.length ? `Median county, center-based, per year. Home-based: ${fmt$(median(ids.map(i => y.h[i])))}` : "No prices reported";
+    $("k-gap").textContent = gMed == null ? "-" : (gMed >= 0 ? "" : "-") + Math.abs(gMed).toFixed(1) + " pts";
+    $("k-gap-s").textContent = gMed == null ? "" : `Median county with 10,000+ people. Moms of kids under 6: ${pct(median(g.map(i => y.l6[i])))}. School-age only: ${pct(median(g.map(i => y.l17[i])))}`;
+    $("k-fonly").textContent = fmtN(stF);
+    $("k-fonly-s").textContent = `Households with a child under 6 across all ${ids.length} ${stName} counties`;
+  } else {
+  $("k-burden").textContent = pct(b);
+  $("k-burden-s").innerHTML = b == null ? "No price reported for this county" : `${(b / 7).toFixed(1)}x the 7% benchmark <span class="chip">${b > 7 ? "Over" : "Under"}</span><br>${stName} median ${pct(stMed)}`;
+  $("k-price").textContent = fmt$(y.c[sel]);
+  $("k-price-s").textContent = y.c[sel] == null ? "No price reported" : `Center-based median, per year. Home-based: ${fmt$(y.h[sel])}`;
+  const gap = (y.l17[sel] != null && y.l6[sel] != null) ? y.l17[sel] - y.l6[sel] : null;
+  $("k-gap").textContent = gap == null ? "-" : (gap >= 0 ? "" : "-") + Math.abs(gap).toFixed(1) + " pts";
+  $("k-gap-s").textContent = gap == null ? "" : `Moms of kids under 6: ${pct(y.l6[sel])}. School-age only: ${pct(y.l17[sel])}`;
+  $("k-fonly").textContent = fmtN(y.fo[sel]);
+  const stF = ids.reduce((s, i) => s + (y.fo[i] || 0), 0);
+  $("k-fonly-s").textContent = `Households with a child under 6 in ${cShort}. ${stName}: ${fmtN(stF)}`;
+  }
+
+  const navy = css("--navy"), orange = css("--orange"), ink = css("--ink"), muted = css("--muted"), surface = css("--surface");
+
+  // ---- map (hand-drawn SVG: no basemap download needed)
+  const feats = geoByState[S.st] || [];
+  const over = priced.filter(i => y.b[i] > 7).length;
+  $("i-map").innerHTML = priced.length ? `<b>${over} of ${priced.length}</b> ${stName} counties with a ${S.yr} price are over the 7% benchmark. Darker means a bigger bite out of the paycheck.` : `No ${S.yr} prices to map for ${stName}.`;
+  drawMap(feats, y, sel);
+  // ---- ranking
+  let rk = priced.slice().sort((a, b2) => y.b[b2] - y.b[a]);
+  const pos = rk.indexOf(sel) + 1, total = rk.length;
+  const TOP = 12;
+  let shown = rk.slice(0, TOP); if (sel >= 0 && pos > TOP) shown = rk.slice(0, TOP - 1).concat([sel]);
+  shown = shown.slice().reverse();
+  $("i-rank").innerHTML = ALL ? (total ? `<b>${short(D.county[rk[0]])} is the most expensive</b> at ${pct(y.b[rk[0]])} of income, and ${short(D.county[rk[total - 1]])} the least at ${pct(y.b[rk[total - 1]])}. The ${stName} median is ${pct(stMed)}.` : `No ${S.yr} prices to rank for ${stName}.`) :
+    b == null ? `${cShort} has no ${S.yr} price.` :
+    `<b>${cShort} ranks #${pos} of ${total}</b> in ${stName}: ${pct(b)} of income versus a state median of ${pct(stMed)}.`;
+  $("n-rank").textContent = total > TOP ? `Showing the ${TOP} highest of ${total} counties${ALL ? "" : "; the selected county always appears"}. Hatched bars use a statewide figure, not a county survey.` : "Hatched bars use a statewide figure, not a county survey.";
+  Plotly.react("p-rank", [{ type: "bar", orientation: "h", y: shown.map(i => short(D.county[i]) + (i === sel ? "  " : "")), x: shown.map(i => y.b[i]),
+    customdata: shown.map(i => [D.fips[i], D.county[i], fmt$(y.c[i]), D.Q[y.q[i]]]),
+    marker: { color: shown.map(i => i === sel ? orange : navy), line: { width: 0 },
+      pattern: { shape: shown.map(i => y.q[i] === 1 ? "/" : ""), fgcolor: surface, size: 6, solidity: 0.25 } },
+    text: shown.map(i => pct(y.b[i])), textposition: "outside", cliponaxis: false, textfont: { color: ink, size: 12 },
+    hovertemplate: "<b>%{customdata[1]}</b><br>Cost burden %{x:.1f}%<br>Infant care %{customdata[2]} / yr<br>Price source: %{customdata[3]}<extra></extra>" }],
+    base({ margin: { l: 10, r: 46, t: 22, b: 30 }, bargap: 0.28,
+      xaxis: axis({ ticksuffix: "%", range: [0, Math.max(...shown.map(i => y.b[i]), 8) * 1.15] }), yaxis: axis({ gridcolor: "rgba(0,0,0,0)", tickfont: { color: ink, size: 12 } }),
+      shapes: [{ type: "line", x0: 7, x1: 7, yref: "paper", y0: 0, y1: 1, line: { color: muted, width: 1.5, dash: "dash" } }],
+      annotations: [{ x: 7, yref: "paper", y: 1, yanchor: "bottom", yshift: 4, text: "7% benchmark", showarrow: false, xanchor: "center", font: { color: muted, size: 11 } }] }), CFG);
+
+  // ---- scatter
+  const sc = ids.filter(i => y.b[i] != null && y.l6[i] != null && y.l17[i] != null && (y.p[i] || 0) >= 10000);
+  const gx = sc.map(i => y.b[i]), gy = sc.map(i => y.l17[i] - y.l6[i]);
+  let r = null;
+  if (sc.length >= 5) { const mx = gx.reduce((a, c) => a + c, 0) / gx.length, my = gy.reduce((a, c) => a + c, 0) / gy.length;
+    let sxy = 0, sxx = 0, syy = 0; gx.forEach((v, k) => { sxy += (v - mx) * (gy[k] - my); sxx += (v - mx) ** 2; syy += (gy[k] - my) ** 2; });
+    r = sxy / Math.sqrt(sxx * syy); }
+  const strength = r == null ? "" : Math.abs(r) < 0.2 ? "almost no relationship" : Math.abs(r) < 0.4 ? "a weak relationship" : Math.abs(r) < 0.6 ? "a moderate relationship" : "a strong relationship";
+  $("i-scat").innerHTML = r == null ? `Not enough ${stName} counties (with 10,000+ people and a ${S.yr} price) to measure a relationship.` :
+    `Across ${sc.length} ${stName} counties, <b>r = ${r.toFixed(2)}</b>: ${strength}. Pricier counties don't reliably have fewer working moms, which is why our pitch is about keeping the people we have.`;
+  const selIn = sc.indexOf(sel);
+  Plotly.react("p-scat", [
+    { type: "scatter", mode: "markers", x: gx, y: gy, customdata: sc.map(i => [D.county[i], fmtN(y.p[i])]),
+      marker: { size: 9, color: navy, opacity: 0.55, line: { color: surface, width: 1.5 } },
+      hovertemplate: "<b>%{customdata[0]}</b><br>Cost burden %{x:.1f}%<br>Participation gap %{y:.1f} pts<br>Population %{customdata[1]}<extra></extra>" },
+    { type: "scatter", mode: "markers+text", x: selIn >= 0 ? [gx[selIn]] : [], y: selIn >= 0 ? [gy[selIn]] : [], text: ALL ? [] : [cShort], textposition: "top center",
+      textfont: { color: ink, size: 12 }, marker: { size: 13, color: orange, line: { color: surface, width: 2 } }, hoverinfo: "skip" },
+  ], base({ margin: { l: 10, r: 14, t: 18, b: 40 },
+    xaxis: axis({ title: { text: "Cost burden (% of income)", font: { size: 12, color: muted } }, ticksuffix: "%" }),
+    yaxis: axis({ title: { text: "Participation gap (pts)", font: { size: 12, color: muted } }, zeroline: true, zerolinecolor: css("--line") }) }), CFG);
+
+  // ---- dumbbell: selected county + the 9 most populous others with both prices
+  const both = ids.filter(i => y.c[i] != null && y.h[i] != null);
+  let db = both.filter(i => i !== sel).sort((a, b2) => (y.p[b2] || 0) - (y.p[a] || 0)).slice(0, ALL ? 10 : 9);
+  if (both.includes(sel)) db.push(sel);
+  db.sort((a, b2) => y.c[a] - y.c[b2]);
+  const dlab = db.map(i => short(D.county[i]));
+  const dSel = y.c[sel] != null && y.h[sel] != null ? y.c[sel] - y.h[sel] : null;
+  const dMed = median(both.map(i => y.c[i] - y.h[i])), cMed = median(both.map(i => y.c[i]));
+  $("i-dumb").innerHTML = ALL ? (dMed == null ? `No center vs. home-based comparison for ${stName} in ${S.yr}.` :
+    `In the typical ${stName} county, home-based care runs <b>${fmt$(Math.abs(dMed))} a year ${dMed >= 0 ? "less" : "more"}</b> than a center (about ${Math.abs(dMed / cMed * 100).toFixed(0)}%). Showing the 10 most populous counties.`) :
+    dSel == null ? `No center vs. home-based comparison for ${cShort} in ${S.yr}.` :
+    `In ${cShort}, home-based care runs <b>${fmt$(Math.abs(dSel))} a year ${dSel >= 0 ? "less" : "more"}</b> than a center (${Math.abs(dSel / y.c[sel] * 100).toFixed(0)}% ${dSel >= 0 ? "cheaper" : "pricier"}). That gap matters when we pick which kind of daycare partner to sign.`;
+  const lineX = [], lineY = [];
+  db.forEach((i, k) => { lineX.push(y.h[i], y.c[i], null); lineY.push(dlab[k], dlab[k], null); });
+  Plotly.react("p-dumb", [
+    { type: "scatter", mode: "lines", x: lineX, y: lineY, line: { color: css("--line"), width: 5 }, hoverinfo: "skip", showlegend: false },
+    { type: "scatter", mode: "markers", name: "Home-based", x: db.map(i => y.h[i]), y: dlab, customdata: db.map(i => D.county[i]),
+      marker: { size: 11, color: css("--context"), line: { color: surface, width: 1.5 } }, hovertemplate: "<b>%{customdata}</b><br>Home-based %{x:$,.0f} / yr<extra></extra>" },
+    { type: "scatter", mode: "markers", name: "Center", x: db.map(i => y.c[i]), y: dlab, customdata: db.map(i => D.county[i]),
+      marker: { size: 12, color: db.map(i => i === sel ? orange : navy), line: { color: surface, width: 1.5 } }, hovertemplate: "<b>%{customdata}</b><br>Center %{x:$,.0f} / yr<extra></extra>" },
+  ], base({ showlegend: true, legend: { orientation: "h", x: 0, y: 1.1, font: { color: muted, size: 12 } }, margin: { l: 10, r: 14, t: 26, b: 34 },
+    xaxis: axis({ tickprefix: "$", tickformat: ",.0f" }), yaxis: axis({ gridcolor: "rgba(0,0,0,0)", tickfont: { color: ink, size: 12 } }) }), CFG);
+
+  // ---- data quality: selected state vs. the U.S.
+  const counts = list => D.Q.map((_, q) => list.filter(i => y.q[i] === q).length);
+  const all = [...Array(N).keys()], cS = counts(ids), cU = counts(all);
+  const share = (c, q) => c[q] / c.reduce((a, v) => a + v, 0) * 100;
+  $("i-qual").innerHTML = `<b>${share(cS, 0).toFixed(0)}%</b> of ${stName}'s counties have a ${S.yr} price that needed no adjustment at all, versus ${share(cU, 0).toFixed(0)}% nationally. The rest are statewide figures, estimates between survey years, or survey prices converted to a weekly rate. The first two deserve the most caution at the county level.`;
+  const qc = QCOL();
+  Plotly.react("p-qual", D.Q.map((q, k) => ({ type: "bar", orientation: "h", name: q, y: [stName, "U.S."], x: [share(cS, k), share(cU, k)],
+    customdata: [cS[k], cU[k]], marker: { color: qc[k], line: { color: k === 4 ? css("--faint") : surface, width: k === 4 ? 1 : 2 },
+      pattern: k === 4 ? { shape: "/", fgcolor: css("--faint"), size: 6, solidity: 0.2 } : undefined },
+    hovertemplate: `<b>${q}</b><br>%{x:.0f}% of counties (%{customdata:,})<extra></extra>` })),
+    base({ barmode: "stack", showlegend: true, legend: { orientation: "h", x: 0, y: -0.35, font: { color: muted, size: 12 }, traceorder: "normal" },
+      margin: { l: 10, r: 14, t: 4, b: 10 }, xaxis: axis({ ticksuffix: "%", range: [0, 100] }), yaxis: axis({ gridcolor: "rgba(0,0,0,0)", autorange: "reversed", tickfont: { color: ink, size: 13 } }) }), CFG);
+}
+
+fillCounties(); render();
+$("p-rank").on("plotly_click", e => { const p = e.points && e.points[0]; if (p && p.customdata) pick(p.customdata[0]); });
+
+// re-color everything when the viewer switches theme
+const rerender = () => render();
+new ResizeObserver(() => { clearTimeout(window.__rz); window.__rz = setTimeout(render, 150); }).observe($("p-map"));
+window.matchMedia("(prefers-color-scheme: dark)").addEventListener?.("change", rerender);
+new MutationObserver(rerender).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+</script>

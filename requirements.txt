@@ -1,0 +1,8 @@
+# Tested with these versions (December 2026)
+pandas>=3.0
+numpy>=2.5
+matplotlib>=3.11
+openpyxl>=3.1
+plotly>=7.2,<8        # supplies the plotly.js bundle the dashboard inlines
+reportlab>=5.0
+jupyter

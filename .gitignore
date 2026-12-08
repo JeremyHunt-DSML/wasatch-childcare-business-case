@@ -1,0 +1,13 @@
+# data (public, too big to commit; see data/README.md)
+data/*.xlsx
+data/*.json
+
+# everything the pipeline generates
+outputs/
+
+# tooling
+node_modules/
+__pycache__/
+.ipynb_checkpoints/
+.DS_Store
+Thumbs.db

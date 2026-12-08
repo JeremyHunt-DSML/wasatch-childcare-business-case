@@ -1,0 +1,13 @@
+{
+  "name": "wasatch-childcare-business-case",
+  "private": true,
+  "description": "Builds the executive deck and records the dashboard walkthrough for The Missing Workforce.",
+  "scripts": {
+    "deck": "node src/build_deck.js",
+    "video": "node src/record_walkthrough.js"
+  },
+  "dependencies": {
+    "playwright": "^1.63.0",
+    "pptxgenjs": "^4.0.1"
+  }
+}
