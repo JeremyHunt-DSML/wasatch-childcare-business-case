@@ -2,6 +2,8 @@
 
 **A childcare benefit business case for a (hypothetical) Utah manufacturer, built from the National Database of Childcare Prices**
 
+**🌐 Live dashboard:** https://jeremyhunt-dsml.github.io/wasatch-childcare-business-case/
+
 Infant care eats about 16% of a typical family's income - more than double the 7% the federal government calls affordable - and that's in pretty much every county in America. This project turns that into a pitch the C-suite can actually say yes to: a data-backed business case for **Wasatch Wonder Works**, a made-up 2,000-person manufacturer on Utah's Wasatch Front that runs early-morning and evening shifts.
 
 | | |
