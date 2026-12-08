@@ -35,6 +35,8 @@ The write-up behind all of it - findings, assumptions, design decisions, ethics,
   <img src="images/onepager.png" width="34%" alt="One-page executive summary">
 </p>
 
+<p align="center"><sub>🎬 <a href="deliverables/WWW_Dashboard_Walkthrough.mp4"><code>WWW_Dashboard_Walkthrough.mp4</code></a> is a two-minute captioned tour of the dashboard, narrated by me (yes, that's my actual voice).</sub></p>
+
 ## What the data says
 
 - **Affordable childcare is basically a myth.** In 2018, 99.8% of the 2,360 counties with a reported price blew past the 7% benchmark. Only 4 came in at or under it.
@@ -117,4 +119,12 @@ A few things worth knowing before you quote any of this:
 
 Python (pandas, NumPy, matplotlib, reportlab, plotly.js), Node.js (pptxgenjs, Playwright), and ffmpeg.
 
-`src/vendor/apply_theme.js` is included under the Apache License 2.0 (see [`src/vendor/LICENSE-apply_theme.txt`](src/vendor/LICENSE-apply_theme.txt)).
+`src/vendor/apply_theme.js` is included under the Apache License 2.0 (see [`src/vendor/LICENSE-apply_theme.txt`](src/vendor/LICENSE-apply_theme.txt)). Everything else is MIT - see [`LICENSE`](LICENSE).
+
+## 🔗 Related
+
+- Want the shorter visualization projects? They live in the [Data Storytelling Gallery](https://github.com/JeremyHunt-DSML/data-storytelling-gallery).
+
+---
+
+*Part of my MS in Data Science & AI coursework. Built end-to-end by me, with an AI assistant riding shotgun.*
