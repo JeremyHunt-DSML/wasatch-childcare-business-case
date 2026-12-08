@@ -20,7 +20,7 @@ Each medium has its own job and its own charts - no analysis shows up twice.
 | Medium | Who it's for | File |
 |---|---|---|
 | **Executive slide deck** | The leadership meeting. Twelve slides with action titles and a "What This Tells Us" panel on every chart, ending on the ask and a pilot timeline. | [`WWW_Childcare_Business_Case.pdf`](deliverables/WWW_Childcare_Business_Case.pdf) ([.pptx](deliverables/WWW_Childcare_Business_Case.pptx)) |
-| **Interactive dashboard** | HR and finance folks who want to check a particular county. Pick a state, county, and year; click the map or a ranking bar and everything rewrites itself for that county. | [`WWW_Childcare_Cost_Explorer.html`](deliverables/WWW_Childcare_Cost_Explorer.html) (download and open in a browser) and a narrated walkthrough, [`WWW_Dashboard_Walkthrough.mp4`](deliverables/WWW_Dashboard_Walkthrough.mp4) |
+| **Interactive dashboard** | HR and finance folks who want to check a particular county. Pick a state, county, and year; click the map or a ranking bar and everything rewrites itself for that county. | [`docs/index.html`](docs/index.html) (served live on GitHub Pages - link at the top) and a narrated walkthrough, [`WWW_Dashboard_Walkthrough.mp4`](deliverables/WWW_Dashboard_Walkthrough.mp4) |
 | **One-page executive summary** | Anyone who misses the meeting. Three headline numbers, two charts, and the recommendation in 60 seconds. Prints cleanly in grayscale. | [`WWW_Executive_Summary.pdf`](deliverables/WWW_Executive_Summary.pdf) |
 
 The write-up behind all of it - findings, assumptions, design decisions, ethics, and lessons learned - is in [`The_Missing_Workforce_Paper.pdf`](deliverables/The_Missing_Workforce_Paper.pdf).
@@ -58,7 +58,8 @@ The write-up behind all of it - findings, assumptions, design decisions, ethics,
 │   ├── record_walkthrough.js         # records the captioned dashboard walkthrough (Playwright + ffmpeg)
 │   └── vendor/apply_theme.js         # writes the deck's theme colors (Apache-2.0)
 ├── data/                             # the dataset goes here (not committed, see data/README.md)
-├── deliverables/                     # the finished deck, dashboard, video, one-pager, and paper
+├── deliverables/                     # the finished deck, video, one-pager, and paper
+├── docs/index.html                   # the finished dashboard, served by GitHub Pages
 ├── images/                           # previews for this README
 └── outputs/                          # everything the pipeline generates (not committed)
 ```
