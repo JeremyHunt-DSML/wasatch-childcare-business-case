@@ -129,4 +129,4 @@ Python (pandas, NumPy, matplotlib, reportlab, plotly.js), Node.js (pptxgenjs, Pl
 
 ---
 
-*Part of my MS in Data Science & AI coursework. Built end-to-end by me, with an AI assistant riding shotgun.*
+*Built end-to-end by me, with an AI assistant riding shotgun.*
